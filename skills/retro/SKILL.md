@@ -1,1 +1,0 @@
-/home/jared/dev/util/skills/skills/gstack/retro/SKILL.md

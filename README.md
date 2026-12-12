@@ -1,31 +1,33 @@
-# Claude Code Skills
+# skills
 
-Personal Claude Code skills, commands, and hooks.
+Agent skills for Claude Code and Codex. Each skill is a folder under `skills/` with a `SKILL.md`; nothing here depends on another skill repository.
 
-## Structure
-
-- `commands/` — Slash commands (`/chat`, `/learn`, `/auto-review`, `/gsd:*`, etc.)
-- `skills/` — Skills with `SKILL.md` per folder (`pr-comment`, `document`)
-- `hooks/` — Hook scripts (`auto-review-reminder.sh`, GSD hooks)
-- `CLAUDE.md` — Global instructions
+| Skill | What it does |
+| --- | --- |
+| `review-pr` | Reviews a pull request with proof: keeps only bugs a test proves against the base, checks fixes against the suite, and drops standards or spec findings whose quotes do not match. |
+| `commit-changes` | Groups working-tree changes into small, logically related commits under your own git identity. |
+| `confer-with-codex` | Loops a plan or design question through a separate Codex agent until it is accepted. |
+| `pr-comments` | Triages and addresses review comments on the current branch's pull request. |
+| `conflict` | Resolves merge, rebase, cherry-pick, revert or stash conflicts by reconstructing each side's intent. |
+| `deslop` | Cuts narrating comments, trusted-path guards, type escapes and speculative structure from a branch's diff. Uses `agents/deslop.md`. |
 
 ## Install
 
-Create directory symlinks from `~/.claude/` to this repo:
-
-```bash
-ln -s ~/dev/util/skills/commands ~/.claude/commands
-ln -s ~/dev/util/skills/hooks    ~/.claude/hooks
-ln -s ~/dev/util/skills/skills   ~/.claude/skills
-ln -s ~/dev/util/skills/CLAUDE.md ~/.claude/CLAUDE.MD
+```sh
+git clone git@github.com:maybejared/skills.git ~/repos/skills
+~/repos/skills/install.sh
 ```
 
-Remove any existing directories/files at those paths first.
+`install.sh` symlinks each skill into `~/.agents/skills` (Codex) and `~/.claude/skills` (Claude Code), and each agent into `~/.claude/agents`. It never replaces a real folder; move one away and rerun. Pulling the repo updates every linked skill.
 
-## Adding new content
+## Requirements
 
-Push files to `commands/`, `skills/`, or `hooks/`. `git pull` is all that's needed — no reinstall.
+1. `review-pr`: `python3`, `git`, `gh`, and the `claude` or `codex` CLI. Per-repo test settings live outside this repo in `~/.config/review-pr/repos/` or a repo's own `.agents/review/`; see its `SKILL.md`.
+2. `pr-comments`: `gh`.
+3. `confer-with-codex`: the `codex` CLI.
 
-## GSD
+## Tests
 
-GSD commands and hooks live directly in this repo. The GSD updater (`/gsd:update`) writes to `~/.claude/commands/gsd/` which resolves into the repo via the directory symlink, so updates overwrite in place.
+```sh
+python3 -I -m unittest discover -s skills/review-pr/tests
+```
